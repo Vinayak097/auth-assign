@@ -25,7 +25,14 @@ api.interceptors.response.use(
   (res) => res,
   async (err) => {
     const original = err.config;
+    const isAuthEndpoint = original?.url && (
+      original.url.includes('/auth/login') ||
+      original.url.includes('/auth/register') ||
+      original.url.includes('/auth/refresh')
+    );
+
     if (err.response?.status === 401 && !original._retry) {
+      if (isAuthEndpoint) return Promise.reject(err);
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           queue.push({ resolve, reject });
